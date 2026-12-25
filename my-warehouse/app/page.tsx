@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import React from "react";
 import { getUsers } from "@/app/service/user.service";
 import { getOptions } from "@/app/service/option.service";

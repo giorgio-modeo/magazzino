@@ -1,24 +1,26 @@
 "use server";
-import db from "@/lib/db";
-import {Warehouse} from "@/app/types/warehouse.interface";
+import getDb from "@/lib/db";
+import { Warehouse } from "@/app/types/warehouse.interface";
 
 export async function createWarehouse(formData: FormData) {
-    const nome = formData.get("name") as string;
-    const indirizzo = formData.get("address") as string;
-    const description = formData.get("description") as string;
-    const quantityRaw = formData.get("quantity");
-    const quantity = isNaN(Number(quantityRaw)) ? 0: Number(quantityRaw);
-
-    db.prepare("INSERT INTO warehouses (name, address) VALUES (?, ?)").run(nome, indirizzo);
+    const name = formData.get("name") as string;
+    const address = formData.get("address") as string;
+    const db = await getDb();
+    await db.execute({ sql: "INSERT INTO warehouses (name, address) VALUES (?, ?)", args: [name, address] });
 }
 
 export async function deleteWarehouse(id: number) {
-    db.prepare("DELETE FROM warehouses WHERE id = ?").run(id);
+    const db = await getDb();
+    await db.execute({ sql: "DELETE FROM warehouses WHERE id = ?", args: [id] });
 }
 
 export async function updateWarehouse(id: number, name: string, address: string) {
-    db.prepare("UPDATE warehouses SET name = ?, address = ? WHERE id = ?").run(name, address, id);
+    const db = await getDb();
+    await db.execute({ sql: "UPDATE warehouses SET name = ?, address = ? WHERE id = ?", args: [name, address, id] });
 }
+
 export async function getWarehouses() {
-    return db.prepare("SELECT * FROM warehouses").all() as Warehouse[];
+    const db = await getDb();
+    const rs = await db.execute("SELECT * FROM warehouses");
+    return rs.rows as unknown as Warehouse[];
 }

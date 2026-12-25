@@ -1,34 +1,38 @@
-import Database from "better-sqlite3";
+import { createClient, type Client } from "@libsql/client";
 
-const db = new Database("database.db");
+// Locale: file:local.db. Su Vercel: imposta TURSO_DATABASE_URL + TURSO_AUTH_TOKEN.
+const client = createClient({
+  url: process.env.TURSO_DATABASE_URL ?? "file:local.db",
+  authToken: process.env.TURSO_AUTH_TOKEN,
+});
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS options (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    value TEXT NOT NULL
+let ready: Promise<unknown> | undefined;
 
-  );
-  CREATE TABLE IF NOT EXISTS warehouses (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    address TEXT NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS objects (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    description TEXT,
-    quantity INTEGER NOT NULL,
-    warehouse_id INTEGER,
-    FOREIGN KEY (warehouse_id) REFERENCES warehouses(id) ON DELETE SET NULL
-  );
-  
-`);
-
-// rimuovo la tabella "magazzini" se esiste, per evitare conflitti con la nuova struttura
-db.exec(``);
-export default db;
+export default async function getDb(): Promise<Client> {
+  ready ??= client.executeMultiple(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS options (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      value TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS warehouses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      address TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS objects (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      description TEXT,
+      quantity INTEGER NOT NULL,
+      warehouse_id INTEGER,
+      FOREIGN KEY (warehouse_id) REFERENCES warehouses(id) ON DELETE SET NULL
+    );
+  `);
+  await ready;
+  return client;
+}

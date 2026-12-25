@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 
 type Column<T> = {
   header: string;
@@ -59,11 +59,6 @@ export default function Table<T extends Record<string, any>>(
           )}
         </tr>
       </thead>
-      {data.length === 0 && (
-        onAdd && (
-        
-      )
-      )}
       <tbody >
         {data.map((row, rowIndex) => (
           <tr key={rowIndex}>
