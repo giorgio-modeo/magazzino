@@ -1,22 +1,25 @@
 "use server";
-import db from "@/lib/db";
+import getDb from "@/lib/db";
 
 export async function createUser(formData: FormData) {
     const name = formData.get("name") as string;
-
     if (!name?.trim()) return;
-
-    db.prepare("INSERT INTO users (name) VALUES (?)").run(name);
+    const db = await getDb();
+    await db.execute({ sql: "INSERT INTO users (name) VALUES (?)", args: [name] });
 }
 
 export async function getUsers() {
-    return db.prepare("SELECT * FROM users").all() as any[];
+    const db = await getDb();
+    const rs = await db.execute("SELECT * FROM users");
+    return rs.rows as any[];
 }
 
 export async function deleteUser(id: number) {
-    db.prepare("DELETE FROM users WHERE id = ?").run(id);
+    const db = await getDb();
+    await db.execute({ sql: "DELETE FROM users WHERE id = ?", args: [id] });
 }
 
 export async function updateUser(id: number, name: string) {
-    db.prepare("UPDATE users SET name = ? WHERE id = ?").run(name, id);
+    const db = await getDb();
+    await db.execute({ sql: "UPDATE users SET name = ? WHERE id = ?", args: [name, id] });
 }

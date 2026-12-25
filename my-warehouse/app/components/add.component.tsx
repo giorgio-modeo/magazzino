@@ -22,7 +22,7 @@ export default function AddComponent({ columns, newRow, setNewRow, onAdd }: any)
               ))}
             <td style={{ border: "1px solid #ccc", padding: "4px 8px" }}>
               <button onClick={() => {
-                  onAdd!(newRow as Partial<T>);
+                  onAdd!(newRow);
                   setNewRow({});
                 }}
               >
